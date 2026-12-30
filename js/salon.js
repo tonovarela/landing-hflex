@@ -233,7 +233,7 @@ function medallaChip(posicion) {
 }
 
 /* Tarjetas de resumen de la semana: colaboradores, promedio, líder y el
-   balance acumulado contra la jornada completa (47.5 h). */
+   balance acumulado contra la jornada completa (46 h). */
 function renderResumen(semana) {
     const lider = semana.podio[0];
     const cards = [
@@ -253,7 +253,7 @@ function renderResumen(semana) {
         </div>`).join('');
 }
 
-/* Chip con el balance del colaborador contra la jornada completa (47.5 h):
+/* Chip con el balance del colaborador contra la jornada completa (46 h):
    en verde y con flecha arriba el tiempo que excedió, en ámbar y con flecha
    abajo el que le faltó para completarla. Vacío cuando la jornada quedó exacta. */
 function balanceChip(e, clases = 'text-[11px] px-2 py-0.5') {
@@ -306,7 +306,7 @@ function renderPodio(top) {
 }
 
 /* Una fila del ranking completo. La barra mide contra la jornada completa
-   (47.5 h = 100%): quien la excede se queda al 100% y solo cambia de color.
+   (46 h = 100%): quien la excede se queda al 100% y solo cambia de color.
    Se pinta en 0% y crece hasta 'data-ancho' cuando la lista ya está en el DOM
    (ver animarBarras), con un pequeño retraso por fila para el efecto en cascada. */
 function renderFila(e, i = 0, animar = true) {

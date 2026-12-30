@@ -237,8 +237,8 @@ function estadoIcon(r) {
 // Jornada fija que se muestra como "Total" en un día de vacaciones o festivo
 // (no viene checada real: el día no se trabaja, así que no hay forma de
 // calcularlo).
-const TOTAL_DIA_VACACION = '9 h 30 m';
-const TOTAL_DIA_FESTIVO  = '9 h 30 m';
+const TOTAL_DIA_VACACION = '9 h';
+const TOTAL_DIA_FESTIVO  = '9 h';
 
 function renderRecords(records = []) {
     document.getElementById('records-body').innerHTML = records.map(r => `

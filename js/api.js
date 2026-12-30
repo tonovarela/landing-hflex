@@ -85,7 +85,7 @@ export function mapApiResponse(perfilRaw, id, vacacionesRaw = [], diasFestivosRa
    semanas del colaborador); vacacionesDias() se encarga de quedarse solo con los
    que caen dentro de esta semana. */
 function mapSemana(p, id, vacacionesRaw = [], diasFestivosRaw = []) {
-    const esperadas   = HORAS_SEMANA_COMPLETA;   // 47.5 h = 100% (base fija del porcentaje/barra)
+    const esperadas   = HORAS_SEMANA_COMPLETA;   // 46 h = 100% (base fija del porcentaje/barra)
     const registradas = toNum(p.tieTrabajado);   // horas trabajadas según el servicio (= suma de checadas)
     const vacaciones         = toNum(p.hrsVac);
     const festivas           = toNum(p.hrsFest);
@@ -140,7 +140,7 @@ function mapSemana(p, id, vacacionesRaw = [], diasFestivosRaw = []) {
             horasRegistradas: registradas.toFixed(2),
             horasEsperadas: esperadas.toFixed(2),
             stats: {
-                horasEsperadas:     decimalAHoras(esperadas),      // base fija (47.5 h = 100%)
+                horasEsperadas:     decimalAHoras(esperadas),      // base fija (46 h = 100%)
                 horasReportadas:    decimalAHoras(registradas),    // tieTrabajado: lo efectivamente trabajado
                 horasVacaciones:    decimalAHoras(vacaciones),
                 horasFestivas:      decimalAHoras(festivas),
@@ -188,7 +188,7 @@ export function agruparPorSemana(horasRaw) {
         const clave = String(h.NumSemana ?? '');
         if (!porSemana.has(clave)) porSemana.set(clave, []);
 
-        // Balance contra la jornada completa (47.5 h): lo que se trabajó de más
+        // Balance contra la jornada completa (46 h): lo que se trabajó de más
         // (extra) o lo que faltó para completarla (falta). Solo uno de los dos
         // es mayor que cero; ambos valen 0 cuando la jornada quedó exacta.
         const horas = toNum(h.tieTrabajado);
@@ -238,7 +238,7 @@ export function agruparPorSemana(horasRaw) {
             maxHoras:   rankeados.length ? rankeados[0].horas : 0,
             promedio:   empleados.length ? total / empleados.length : 0,
             totalHoras: total,
-            // Resumen del balance de la semana contra las 47.5 h.
+            // Resumen del balance de la semana contra las 46 h.
             conExtra:   empleados.filter(e => e.extra > 0).length,
             conFalta:   empleados.filter(e => e.falta > 0).length,
             totalExtra,

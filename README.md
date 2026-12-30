@@ -1,135 +1,133 @@
 # Registro de Asistencia — Semana Flexible
 
-Plantilla web ligera (HTML + Vanilla JS + Tailwind CSS vía CDN) para mostrar el registro de asistencia semanal de un colaborador: perfil, resumen de la semana flexible y detalle de entradas/salidas por día.
+Aplicación web ligera (HTML + JavaScript sin frameworks + Tailwind CSS vía CDN) para consultar el registro de asistencia semanal de un colaborador: perfil, resumen de la semana flexible y detalle de entradas y salidas por día.
 
-No requiere build ni dependencias: es un único archivo `index.html` que se abre directamente en el navegador.
+No requiere build ni instalar dependencias, pero sí un servidor web: el código usa módulos de JavaScript, que el navegador no carga al abrir el archivo directamente (`file://`).
 
 ## Características
 
-- **Perfil del colaborador**: avatar, nombre, puesto, vacaciones y faltas.
-- **Resumen semanal**: barra de progreso, porcentaje de cumplimiento y estadísticas (horas esperadas, vacaciones, faltas, retardos, salidas anticipadas y total registradas).
-- **Tabla de asistencia**: entrada, salida y total por día. Se convierte automáticamente en tarjetas apiladas en pantallas pequeñas.
-- **Modo oscuro / claro**: selector en la cabecera con persistencia en `localStorage` y sin parpadeo al recargar (respeta la preferencia del sistema como valor inicial).
-- **Responsivo**: diseñado con Tailwind para adaptarse de móvil a escritorio.
-- **Estados de la interfaz**: carga (skeletons), error de conexión (con reintento) y colaborador no encontrado.
-- **Listo para consumir un API**: hoy usa datos de ejemplo (mock); solo hay que configurar la URL del servicio.
+- **Perfil del colaborador**: foto, nombre y departamento.
+- **Resumen semanal**: selector de semana, barra de avance, porcentaje y tarjetas de horas (esperadas, reportadas, vacaciones y festivas), faltas, retardos, salidas anticipadas y diferencia.
+- **Detalle por día**: entrada, salida y total, con indicadores de home office, vacaciones y día festivo. En pantallas pequeñas se muestra como tarjetas.
+- **Temas**: claro y oscuro para todos, más temas exclusivos para el departamento de Sistemas. La elección se guarda en `localStorage`.
+- **Salón de la Fama**: ranking de horas trabajadas por semana (acceso restringido).
+- **Entradas y salidas** (`checadas.html`): tablero con las checadas de todos los colaboradores (acceso restringido).
 
 ## Uso
 
-El `id` del colaborador se pasa como **query parameter** en la URL:
-
-```
-index.html?id=16407
-```
-
-Ese mismo `id` es el que se envía al API.
-
-| URL                    | Resultado                                  |
-| ---------------------- | ------------------------------------------ |
-| `index.html?id=16407`  | Muestra los datos del colaborador          |
-| `index.html?id=99999`  | Sección "Colaborador no encontrado" (404)  |
-| `index.html`           | Sección "Falta el identificador"           |
-
-Para probar localmente basta con abrir el archivo en el navegador, o servirlo con cualquier servidor estático:
+Servir la carpeta con cualquier servidor estático:
 
 ```bash
-# Opción con Python
 python3 -m http.server 8080
-# luego abrir: http://localhost:8080/index.html?id=16407
+# luego abrir: http://localhost:8080/index.html?mock=85
 ```
+
+| URL                          | Resultado                                                        |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `index.html?id=<hash>`       | Consulta al colaborador por su identificador (`perfil.php`)      |
+| `index.html?personal=<num>`  | Consulta por número de empleado (`personal.php`); tiene prioridad sobre `id` |
+| `index.html?mock=85`         | Datos de prueba con ese porcentaje, sin llamar al servicio       |
+| `index.html?mock=105&dept=sistemas` | Datos de prueba con otro departamento                     |
+| `index.html`                 | Sección "Falta el identificador"                                 |
+
+## Reglas de horas
+
+| Concepto                          | Valor | Dónde se define                                             |
+| --------------------------------- | ----- | ----------------------------------------------------------- |
+| Jornada semanal completa (100%)   | 46 h  | `HORAS_SEMANA_COMPLETA` en `js/config.js`                   |
+| Jornada diaria en `checadas.html` | 9 h   | `JORNADA_DIARIA_MIN` en `js/checadas.js`                    |
+| Total de un día de vacaciones     | 9 h   | `TOTAL_DIA_VACACION` en `js/render.js` (solo texto)         |
+| Total de un día festivo           | 9 h   | `TOTAL_DIA_FESTIVO` en `js/render.js` (solo texto)          |
+
+- Estos valores son **fijos en el código**; no vienen del servicio.
+- Las horas reportadas son el valor `tieTrabajado` del servicio. Porcentaje = `tieTrabajado / 46 × 100`.
+- Una semana anterior a la más reciente que no llegó al 100% se marca en rojo con el aviso "No lograste cubrir el mínimo de horas".
+- Las 9 h de vacaciones y festivos solo se muestran en el detalle por día: no se suman a las horas reportadas. Las tarjetas "Horas Vacaciones" y "Horas Festivas" muestran `hrsVac` y `hrsFest` del servicio.
 
 ## Conexión con el API
 
-La configuración está centralizada en el objeto `API_CONFIG`, dentro de `index.html`:
+Las URLs de los servicios y la configuración (`API_CONFIG`) están en `js/config.js`.
 
-```js
-const API_CONFIG = {
-    baseUrl: null,                    // p.ej. 'https://api.tuempresa.com' · null = usa mocks
-    endpoints: {
-        asistencia: '/asistencia'     // GET ?id=..&semana=..
-    },
-    queryParam: 'id',                 // nombre del parámetro en la URL de la página
-    headers: {
-        'Content-Type': 'application/json',
-        // 'Authorization': 'Bearer ' + TOKEN,
-    }
-};
-```
+| Servicio               | Uso                                                | Respuesta                                  |
+| ---------------------- | -------------------------------------------------- | ------------------------------------------ |
+| `perfil.php?id=`       | Colaborador por identificador                      | `{ perfil, vacaciones, diasFestivos }`     |
+| `personal.php?id=`     | Colaborador por número de empleado                 | `{ perfil, vacaciones, diasFestivos }`     |
+| `horas-trabajadas.php` | Salón de la Fama                                   | `{ horas }`                                |
+| `checadas.php`         | Tablero de entradas y salidas                      | `{ checadas, vacaciones, diasFestivos }`   |
 
-- Mientras `baseUrl` sea `null`, la plantilla usa los datos de ejemplo (`MOCK_ASISTENCIA`).
-- Al definir `baseUrl`, la función `fetchData()` hará la petición real:
+Al consultar un colaborador, un **HTTP 404**, un `perfil` vacío o un campo `error` muestran "Colaborador no encontrado"; un **HTTP 400** muestra el mensaje del servicio, y cualquier otro fallo, el aviso de error con opción de reintentar.
 
-  ```
-  GET  {baseUrl}/asistencia?id=16407
-  ```
+No agregues cabeceras personalizadas (por ejemplo `Content-Type`) a `API_CONFIG.headers`: provocan una petición `OPTIONS` previa que el API rechaza.
 
-- El servicio debe responder **HTTP 404** cuando el colaborador no exista, para que se muestre la sección correspondiente. Cualquier otro fallo muestra el banner de error.
+### Formato de respuesta
 
-### Formato de respuesta esperado
-
-El API debe devolver un JSON con esta estructura (idéntica al mock incluido):
+Ejemplo de `perfil.php` y `personal.php` con datos ficticios. `perfil` trae un elemento por semana:
 
 ```json
 {
-  "perfil": {
-    "nombre": "ULISES GUZMAN MARES",
-    "puesto": "CUENTAS POR PAGAR",
-    "avatar": "https://.../foto.png",
-    "enLinea": true,
-    "vacaciones": -2.0,
-    "faltas": 0
-  },
-  "semana": {
-    "titulo": "Semana Flexible 28",
-    "porcentaje": 100.0,
-    "horasRegistradas": 47.65,
-    "horasEsperadas": 47.5,
-    "stats": {
-      "horasEsperadas": "47 h 30 m",
-      "horasVacaciones": "0 h 0 m",
-      "faltas": -4,
-      "retardos": 0,
-      "salidasAnticipadas": 0,
-      "totalRegistradas": "47 h 39 m"
-    }
-  },
-  "registros": [
+  "perfil": [
     {
-      "dia": "Lunes",
-      "entrada": "06/07/2026 08:54",
-      "salida": "06/07/2026 18:38",
-      "total": "9 h 44 m"
+      "NombreEmpleado": "COLABORADOR DEMO",
+      "Departamento": "CUENTAS POR PAGAR",
+      "NumEmpleado": "0000",
+      "Año": 2026,
+      "NumSemana": 28,
+      "tieTrabajado": 46.0,
+      "hrsVac": 0,
+      "hrsFest": 0,
+      "numRetardos": 0,
+      "numSalAnt": 0,
+      "E-LUN": "06/07/2026 08:54:00",
+      "S-LUN": "06/07/2026 18:38:00",
+      "E-SAB": null,
+      "S-SAB": null,
+      "fechaHomeOffice": "Viernes"
     }
+  ],
+  "vacaciones": [
+    { "personal": "0000", "dia": "2026-07-08", "dia_semana": "Miércoles" }
+  ],
+  "diasFestivos": [
+    { "NumSemana": 26, "dia": "Viernes" }
   ]
 }
 ```
 
-> En los días sin registro, `entrada` y `salida` pueden ser `null`; se mostrarán como `—`.
+- Las checadas usan `E-` (entrada) y `S-` (salida) con el sufijo del día: `LUN`, `MAR`, `MIE`, `JUE`, `VIE`, `SAB`, `DOM`. Sin registro van en `null` y se muestran como `—`.
+- `fechaHomeOffice` lleva nombres de día: una cadena, varios separados por coma o un arreglo.
+- `mapApiResponse()` en `js/api.js` adapta esta respuesta al formato que usa la interfaz.
+
+## Accesos restringidos
+
+El Salón de la Fama y `checadas.html` solo aparecen para los números de empleado listados en `SALON_FAMA_EMPLEADOS` y `CHECADAS_EMPLEADOS` (`js/config.js`), y solo en macOS, iOS o iPadOS. A `checadas.html` se entra desde `index.html`; el pase dura 4 horas.
+
+> Es un control solo del navegador y se puede falsificar. No sustituye una validación en el servidor.
 
 ## Estructura del proyecto
 
 ```
 landing-hflex/
-├── index.html   # Plantilla completa (markup + estilos + lógica)
-└── README.md
+├── index.html               # Registro del colaborador
+├── checadas.html            # Tablero de entradas y salidas
+├── css/styles.css           # Estilos, animaciones y temas
+├── img/                     # Imágenes
+└── js/
+    ├── app.js               # Punto de entrada de index.html
+    ├── checadas.js          # Punto de entrada de checadas.html
+    ├── config.js            # URLs, jornada semanal y accesos
+    ├── api.js               # Llamadas al servicio y adaptación de datos
+    ├── render.js            # Perfil, resumen y detalle por día
+    ├── salon.js             # Salón de la Fama
+    ├── theme.js             # Selector de temas
+    ├── theme-init.js        # Aplica el tema guardado antes de pintar
+    ├── effects.js           # Fuegos artificiales, lluvia y efecto Matrix
+    ├── mock.js              # Datos de prueba (?mock=)
+    ├── utils.js             # Formato de horas, fechas y utilidades
+    └── tailwind.config.js   # Configuración de Tailwind (colores de marca)
 ```
-
-Dentro de `index.html` la lógica está organizada en secciones comentadas:
-
-- **Tema**: alternar y persistir el modo oscuro/claro.
-- **API_CONFIG**: configuración del servicio.
-- **Obtención de datos** (`fetchData`): punto de conexión con el API.
-- **Estado y flujo** (`loadData`, `getColaboradorId`): orquesta la carga.
-- **Renderizado** (`renderProfile`, `renderWeek`, `renderRecords`): pinta la interfaz.
-
-## Personalización
-
-- **Nombre del query param**: cambia `API_CONFIG.queryParam` (por defecto `id`).
-- **Colores de marca**: ajusta `brand.green` en `tailwind.config` dentro del `<head>`.
-- **Autenticación**: descomenta la cabecera `Authorization` en `API_CONFIG.headers`.
 
 ## Tecnologías
 
 - HTML5
-- JavaScript (Vanilla, sin dependencias)
+- JavaScript (módulos ES, sin dependencias)
 - [Tailwind CSS](https://tailwindcss.com/) vía CDN (`darkMode: 'class'`)

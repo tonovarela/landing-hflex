@@ -82,7 +82,7 @@
     }
 }
 
-/* Barra del Salón de la Fama para quien excede la jornada completa (47.5 h):
+/* Barra del Salón de la Fama para quien excede la jornada completa (46 h):
    se queda al 100% y solo cambia de color, en púrpura neón con su resplandor. */
 .salon-bar-extra {
     background: linear-gradient(90deg, #a21cf0, #d946ef);

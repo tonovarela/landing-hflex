@@ -10,7 +10,7 @@ import { API_CONFIG, baseUrlFoto, HORAS_SEMANA_COMPLETA, leerPaseChecadas } from
 import { mapApiResponse } from './api.js';
 import { escapeHtml, normDia } from './utils.js';
 
-const JORNADA_DIARIA_MIN = 9 * 60 + 30;   // 9 h 30 m: a partir de aquí el total va en verde
+const JORNADA_DIARIA_MIN = 9 * 60;   // 9 h: a partir de aquí el total va en verde
 
 const DIAS = [
     { nombre: 'Lunes',     corto: 'Lun' },
@@ -342,7 +342,7 @@ function renderTarjeta(c, e) {
 }
 
 /* Una fila de la mini tabla: día · entrada · salida · total. El total va en
-   verde si cubre la jornada diaria (9 h 30 m) y en rojo si no. */
+   verde si cubre la jornada diaria (9 h) y en rojo si no. */
 function filaDia(d, r, seleccionado) {
     const entrada = r && soloHora(r.entrada);
     const salida  = r && soloHora(r.salida);
@@ -360,7 +360,7 @@ function filaDia(d, r, seleccionado) {
             ? `<span class="text-right font-semibold rounded px-1 ${cumple
                     ? 'bg-brand-green/10 text-green-700 dark:text-green-400'
                     : 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400'}"
-                     title="${cumple ? 'Cubre' : 'No cubre'} la jornada de 9 h 30 m">${horasCortas(minutos)}</span>`
+                     title="${cumple ? 'Cubre' : 'No cubre'} la jornada de 9 h">${horasCortas(minutos)}</span>`
             : `<span class="text-right text-slate-300 dark:text-slate-600">—</span>`;
         datos = `${hora(entrada)}${hora(salida)}${total}`;
     }
@@ -378,7 +378,7 @@ function filaDia(d, r, seleccionado) {
 
 /* Pie de la tarjeta con las horas trabajadas en la semana (tieTrabajado del
    servicio, igual que en index.html y el Salón de la Fama): verde si cubre la
-   jornada completa (47.5 h), rojo si no. */
+   jornada completa (46 h), rojo si no. */
 function totalSemana(numEmpleado) {
     const horas = estado.horasSemana.get(numEmpleado)?.get(estado.semana);
     if (horas == null) return '';
@@ -396,8 +396,8 @@ function totalSemana(numEmpleado) {
 
 /* Mini gráfica de barras de la semana: eje X = día (Lun–Dom), eje Y = horas
    trabajadas ese día. Una barra por día con entrada y salida (verde si cubre
-   la jornada de 9 h 30 m, rojo si no) y una línea punteada de referencia en
-   9.5 h. Los días sin checada completa quedan sin barra. Cada columna lleva un
+   la jornada de 9 h, rojo si no) y una línea punteada de referencia en
+   9 h. Los días sin checada completa quedan sin barra. Cada columna lleva un
    <title> como tooltip al pasar el cursor (la zona sensible es toda la columna). */
 function graficaSemana(regs) {
     if (!regs) return '';
@@ -428,7 +428,7 @@ function graficaSemana(regs) {
     const barras = horas.map((h, i) => {
         if (h == null) return '';
         const cumple = h >= meta;
-        const texto  = `${DIAS[i].nombre}: ${horasCortas(Math.round(h * 60))} · ${cumple ? 'cubre' : 'no cubre'} 9h 30m`;
+        const texto  = `${DIAS[i].nombre}: ${horasCortas(Math.round(h * 60))} · ${cumple ? 'cubre' : 'no cubre'} 9h`;
         const x0 = cx(i) - anchoBarra / 2;
         return `<g><title>${texto}</title>
                     <rect x="${izq + columna * i}" y="${arriba}" width="${columna}" height="${altoUtil}" fill="transparent"/>
@@ -441,13 +441,13 @@ function graficaSemana(regs) {
 
     return `
     <svg viewBox="0 0 ${W} ${H}" class="mt-2 w-full h-auto" role="img"
-         aria-label="Gráfica de barras: horas trabajadas por día en la semana; referencia en 9.5 horas">
+         aria-label="Gráfica de barras: horas trabajadas por día en la semana; referencia en 9 horas">
         <line x1="${izq}" x2="${W - der}" y1="${base}" y2="${base}"
               class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
         ${barras}
         <line x1="${izq}" x2="${W - der}" y1="${y(meta)}" y2="${y(meta)}"
               class="stroke-slate-500 dark:stroke-slate-400" stroke-width="1" stroke-dasharray="3 3" pointer-events="none"/>
-        <text x="${W - der + 3}" y="${y(meta) + 3}" font-size="8" class="fill-slate-500 dark:fill-slate-400">9.5h</text>
+        <text x="${W - der + 3}" y="${y(meta) + 3}" font-size="8" class="fill-slate-500 dark:fill-slate-400">9h</text>
         ${etiquetas}
     </svg>`;
 }

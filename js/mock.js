@@ -7,8 +7,8 @@
 import { HORAS_SEMANA_COMPLETA } from './config.js';
 
 function buildMockSemana(pct, { numSemana, lunes, hrsVac, hrsFest, homeOffice, tieTrabajar, dept }) {
-    // Porcentaje = tieTrabajado / 47.5 * 100. Para reproducir el pct pedido en
-    // ?mock=, fijamos registradas = 47.5 * pct / 100.
+    // Porcentaje = tieTrabajado / 46 * 100. Para reproducir el pct pedido en
+    // ?mock=, fijamos registradas = 46 * pct / 100.
     const porcentaje = isFinite(pct) ? pct : 85;
     const registradas = +(HORAS_SEMANA_COMPLETA * porcentaje / 100).toFixed(2);
 
@@ -55,7 +55,7 @@ export function buildMockPerfiles(pct, dept) {
         buildMockSemana(72,  { numSemana: 27, lunes: new Date(2026, 5, 29),
             hrsVac: 0, hrsFest: 0, tieTrabajar: 47.5, homeOffice: ['Martes'], dept }),
         buildMockSemana(45,  { numSemana: 26, lunes: new Date(2026, 5, 22),
-            hrsVac: 16, hrsFest: 9.5, tieTrabajar: 38.0, homeOffice: [], dept })   // semana con feriado: esperadas < 47.5
+            hrsVac: 16, hrsFest: 9.5, tieTrabajar: 38.0, homeOffice: [], dept })   // semana con feriado: esperadas < 46
     ];
 }
 

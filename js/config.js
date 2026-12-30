@@ -8,12 +8,12 @@ const baseUrlHoras = "http://192.168.2.222/perfil/api/horas-trabajadas.php";
 const baseUrlChecadas = "http://192.168.2.222/perfil/api/checadas.php";
 export const baseUrlFoto = "http://192.168.2.222/colaboradores/api/foto/";
 
-/* Jornada completa de la Semana Flexible: 47.5 horas equivalen al 100%.
-   El porcentaje, la barra de avance y la etiqueta "X de 47.5 horas" se calculan
+/* Jornada completa de la Semana Flexible: 46.0 horas equivalen al 100%.
+   El porcentaje, la barra de avance y la etiqueta "X de 46.0 horas" se calculan
    contra esta base fija, igual que la tarjeta "Horas Esperadas". La tarjeta
    "Horas Reportadas", en cambio, muestra el valor que envía el servicio
-   (tieTrabajar), que puede ser menor en semanas con feriados. */
-export const HORAS_SEMANA_COMPLETA = 47.5;
+   (tieTrabajado), que puede ser menor en semanas con feriados. */
+export const HORAS_SEMANA_COMPLETA = 46.0;
 
 /* =========================================================
    CONFIGURACIÓN DE API
